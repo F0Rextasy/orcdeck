@@ -1,0 +1,19 @@
+{
+  "timeoutSec": 90,
+  "maxBytes": 16384,
+  "confirmDeploy": true,
+  "models": {
+    "deepseek": "deepseek-chat",
+    "openrouter": "anthropic/claude-sonnet-4",
+    "openai": "gpt-4.1-mini",
+    "anthropic": "claude-sonnet-4-20250514",
+    "gemini-api": "gemini-3.5-flash-lite",
+    "ollama": "llama3.2"
+  },
+  "routes": {
+    "review": ["codex", "deepseek", "agy", "openrouter"],
+    "debate": ["claude", "codex", "agy", "openrouter"],
+    "plan": ["claude", "agy", "codex"],
+    "implement": ["codex", "claude", "agy", "opencode"]
+  }
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-label="orcdeck multi-agent orchestration architecture">
+  <defs>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D4A853"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+  </defs>
+
+  <!-- Sheet Background -->
+  <rect x="0" y="0" width="880" height="320" rx="14" fill="#0E1320"/>
+  <rect x="1" y="1" width="878" height="318" rx="13" fill="none" stroke="#23304C" stroke-width="1.5"/>
+
+  <!-- Subtle conducting stave rules -->
+  <line x1="28" y1="68" x2="852" y2="68" stroke="#1A243B" stroke-width="1"/>
+  <line x1="28" y1="164" x2="852" y2="164" stroke="#1A243B" stroke-width="1"/>
+  <line x1="28" y1="260" x2="852" y2="260" stroke="#1A243B" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#D4A853">ORCDECK SCORE · ZERO-MCP CONDUCTOR PIPELINE</text>
+  <text x="852" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8FA3C8">shell:false · ORC_DEPTH guard · write-safety · secret redaction</text>
+
+  <!-- Column 1: Conductor Harness -->
+  <rect x="28" y="96" width="176" height="136" rx="10" fill="#151D30" stroke="#D4A853" stroke-width="1.6"/>
+  <text x="116" y="122" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#D4A853">/orc CONDUCTOR</text>
+  <text x="116" y="146" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#F8F5EE">Any active harness:</text>
+  <text x="116" y="168" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A9B8D4">Claude Code · Agy</text>
+  <text x="116" y="186" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A9B8D4">Codex · OpenCode</text>
+  <rect x="52" y="200" width="128" height="20" rx="4" fill="#0E1320" stroke="#2D3C5E"/>
+  <text x="116" y="214" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#D4A853">435 B idle SKILL.md</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="204" y1="164" x2="252" y2="164" stroke="#D4A853" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+  <!-- Column 2: orcdeck Router & Runner -->
+  <rect x="260" y="84" width="186" height="160" rx="10" fill="#182238" stroke="#3B82F6" stroke-width="1.6"/>
+  <text x="353" y="110" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#F8F5EE">orcdeck CLI</text>
+  <text x="353" y="128" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#60A5FA">Node 20+ · 0 runtime deps</text>
+  <rect x="276" y="142" width="154" height="22" rx="4" fill="#0E1320"/>
+  <text x="353" y="157" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#F8F5EE">detect · route · bench</text>
+  <rect x="276" y="170" width="154" height="22" rx="4" fill="#0E1320"/>
+  <text x="353" y="185" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#F8F5EE">ask · fanout (parallel)</text>
+  <rect x="276" y="198" width="154" height="32" rx="4" fill="#0E1320" stroke="#D4A853" stroke-width="0.9"/>
+  <text x="353" y="212" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#D4A853">UTF-8 byte cap · timeout</text>
+  <text x="353" y="225" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#D4A853">worktree &amp; secret guard</text>
+
+  <!-- Branching Arrows 2 -> 3 -->
+  <path d="M 446 130 C 478 130, 478 96, 512 96" fill="none" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="446" y1="164" x2="512" y2="164" stroke="#D4A853" stroke-width="1.8" marker-end="url(#arrowGold)"/>
+  <path d="M 446 198 C 478 198, 478 242, 512 242" fill="none" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- Column 3: Parallel Worker Lanes -->
+  <!-- Lane A: CLI Workers -->
+  <rect x="520" y="64" width="194" height="64" rx="8" fill="#151D30" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="534" y="85" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#60A5FA">CLI WORKERS (local login)</text>
+  <text x="534" y="104" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#F8F5EE">claude · codex · agy</text>
+  <text x="534" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A9B8D4">gemini · opencode</text>
+
+  <!-- Lane B: API Workers -->
+  <rect x="520" y="136" width="194" height="64" rx="8" fill="#151D30" stroke="#D4A853" stroke-width="1.2"/>
+  <text x="534" y="157" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#D4A853">API WORKERS (.env masked)</text>
+  <text x="534" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#F8F5EE">deepseek · openrouter</text>
+  <text x="534" y="192" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A9B8D4">openai · anthropic · ollama</text>
+
+  <!-- Lane C: Deploy Gate -->
+  <rect x="520" y="210" width="194" height="64" rx="8" fill="#151D30" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="534" y="231" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#F8F5EE">DEPLOY (approval-gated)</text>
+  <text x="534" y="250" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A9B8D4">vercel · wrangler · gh</text>
+  <text x="534" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#D4A853">never runs without user OK</text>
+
+  <!-- Converging Arrows 3 -> 4 -->
+  <path d="M 714 96 C 734 96, 734 150, 750 150" fill="none" stroke="#3B82F6" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  <line x1="714" y1="164" x2="750" y2="164" stroke="#D4A853" stroke-width="1.6" marker-end="url(#arrowGold)"/>
+
+  <!-- Column 4: Verified Synthesis -->
+  <rect x="758" y="114" width="96" height="100" rx="10" fill="#182238" stroke="#D4A853" stroke-width="1.6"/>
+  <text x="806" y="145" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#D4A853">SYNTHESIS</text>
+  <text x="806" y="168" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#F8F5EE">Unified</text>
+  <text x="806" y="184" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#F8F5EE">verified</text>
+  <text x="806" y="200" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#F8F5EE">result</text>
+
+  <!-- Footer -->
+  <text x="28" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#64748B">F0Rextasy/orcdeck · MIT License · Works with Claude Code, Antigravity (agy), Codex CLI, Gemini CLI, OpenCode</text>
+</svg>

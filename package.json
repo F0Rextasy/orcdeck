@@ -1,0 +1,51 @@
+{
+  "name": "orcdeck",
+  "version": "0.1.0",
+  "description": "Harness-agnostic /orc multi-agent orchestration skill and zero-dependency CLI for Claude Code, Codex, Antigravity (agy), Gemini, OpenCode, DeepSeek, and OpenRouter.",
+  "type": "module",
+  "license": "MIT",
+  "author": "F0Rextasy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/F0Rextasy/orcdeck.git"
+  },
+  "homepage": "https://github.com/F0Rextasy/orcdeck",
+  "bugs": {
+    "url": "https://github.com/F0Rextasy/orcdeck/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "orchestration",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini",
+    "opencode",
+    "deepseek",
+    "openrouter",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "orcdeck": "./bin/orcdeck.mjs",
+    "orc": "./bin/orcdeck.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "templates/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "orc.config.example.json"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "detect": "node bin/orcdeck.mjs detect",
+    "bench": "node bin/orcdeck.mjs bench"
+  }
+}

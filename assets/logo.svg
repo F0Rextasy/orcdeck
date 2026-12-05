@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60" role="img" aria-label="orcdeck logo">
+  <defs>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7C26B"/>
+      <stop offset="100%" stop-color="#C8963E"/>
+    </linearGradient>
+  </defs>
+  <!-- Concert-Hall Midnight Slate Pill Backdrop (readable on light & dark GitHub themes) -->
+  <rect x="2" y="4" width="236" height="52" rx="12" fill="#0E1320" stroke="#D4A853" stroke-width="1.5"/>
+
+  <!-- Conducting Score Stave Lines & Brass Baton Emblem -->
+  <g transform="translate(16, 15)">
+    <line x1="0" y1="6" x2="34" y2="6" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+    <line x1="0" y1="15" x2="34" y2="15" stroke="#D4A853" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+    <line x1="0" y1="24" x2="34" y2="24" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+    <!-- Parallel worker nodes -->
+    <circle cx="8" cy="6" r="2.7" fill="#F8F5EE"/>
+    <circle cx="17" cy="15" r="2.7" fill="#D4A853"/>
+    <circle cx="26" cy="24" r="2.7" fill="#F8F5EE"/>
+    <!-- Conductor baton sweep -->
+    <line x1="4" y1="26" x2="31" y2="3" stroke="url(#brass)" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="31" cy="3" r="2.4" fill="#F8F5EE"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="62" y="37" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#F8F5EE">orcdeck</text>
+
+  <!-- /orc command pill -->
+  <rect x="164" y="18" width="58" height="24" rx="6" fill="#182238" stroke="#D4A853" stroke-width="1"/>
+  <text x="193" y="34" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#D4A853">/orc</text>
+</svg>
