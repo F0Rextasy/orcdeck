@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { collectSecretValues, loadEnv, redactSecrets } from './env.mjs';
 import { loadConfig } from './config.mjs';
 import { resolveBinary, resolveSpawnTarget } from './detect.mjs';
+import { appendHistory } from './history.mjs';
 
 export const MAX_ORC_DEPTH = 2;
 
@@ -100,6 +101,33 @@ export function buildCliSpec(worker, prompt, options = {}) {
     const args = ['run', prompt];
     if (model) args.push('-m', model);
     return { binary: 'opencode', args, stdinPrompt: null, tempOutFile: null };
+  }
+
+  if (worker === 'omp') {
+    const args = ['--mode=text', '-p'];
+    if (model) args.push(`--model=${model}`);
+    args.push(prompt);
+    return { binary: 'omp', args, stdinPrompt: null, tempOutFile: null };
+  }
+
+  if (worker === 'omo') {
+    const args = ['run', '--no-timestamp'];
+    if (model) args.push('-m', model);
+    args.push(prompt);
+    return { binary: 'omo', args, stdinPrompt: null, tempOutFile: null };
+  }
+
+  if (worker === 'pi') {
+    const args = ['--mode', 'text', '-p'];
+    if (model) args.push('--model', model);
+    args.push(prompt);
+    return { binary: 'pi', args, stdinPrompt: null, tempOutFile: null };
+  }
+
+  if (worker === 'hermes') {
+    const args = ['chat', '-q', prompt];
+    if (model) args.push('--model', model);
+    return { binary: 'hermes', args, stdinPrompt: null, tempOutFile: null };
   }
 
   return null;
@@ -215,10 +243,17 @@ async function runApiWorker(worker, prompt, options) {
   let body;
   let extract;
 
-  if (worker === 'deepseek' || worker === 'openrouter' || worker === 'openai' || custom?.type === 'openai-compatible') {
+  if (
+    worker === 'deepseek' ||
+    worker === 'openrouter' ||
+    worker === '9router' ||
+    worker === 'openai' ||
+    custom?.type === 'openai-compatible'
+  ) {
     const keyMap = {
       deepseek: 'DEEPSEEK_API_KEY',
       openrouter: 'OPENROUTER_API_KEY',
+      '9router': 'N9ROUTER_API_KEY',
       openai: 'OPENAI_API_KEY',
     };
     const envKey = custom?.envKey || keyMap[worker];
@@ -240,6 +275,7 @@ async function runApiWorker(worker, prompt, options) {
     const defaultUrls = {
       deepseek: 'https://api.deepseek.com/chat/completions',
       openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+      '9router': envValues.N9ROUTER_BASE_URL || 'http://127.0.0.1:20128/v1/chat/completions',
       openai: 'https://api.openai.com/v1/chat/completions',
     };
     url = custom?.baseUrl || defaultUrls[worker];
@@ -284,8 +320,9 @@ async function runApiWorker(worker, prompt, options) {
       Array.isArray(json?.content)
         ? json.content.map((c) => c.text || '').join('\n')
         : '';
-  } else if (worker === 'gemini-api') {
-    const apiKey = envValues.GEMINI_API_KEY;
+  } else if (worker === 'gemini-api' || custom?.type === 'gemini-api') {
+    const envKey = custom?.envKey || 'GEMINI_API_KEY';
+    const apiKey = envValues[envKey];
     if (!apiKey) {
       return {
         worker,
@@ -296,18 +333,20 @@ async function runApiWorker(worker, prompt, options) {
         durationMs: 0,
         truncated: false,
         output: '',
-        error: 'Missing GEMINI_API_KEY in environment or .env',
+        error: `Missing ${envKey} in environment or .env`,
       };
     }
-    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    url =
+      custom?.baseUrl ||
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     body = {
       contents: [{ parts: [{ text: prompt }] }],
     };
     extract = (json) =>
       json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') ?? '';
-  } else if (worker === 'ollama') {
-    const host = (envValues.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/+$/, '');
-    url = `${host}/api/chat`;
+  } else if (worker === 'ollama' || custom?.type === 'ollama') {
+    const host = (custom?.baseUrl || envValues.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/+$/, '');
+    url = host.endsWith('/api/chat') ? host : `${host}/api/chat`;
     body = {
       model,
       stream: false,
@@ -403,8 +442,12 @@ export async function runWorker(worker, prompt, options = {}) {
   const baseEnv = options.baseEnv || process.env;
   const depth = checkRecursionGuard(baseEnv);
 
-  const { values: envValues } = loadEnv(cwd, baseEnv);
-  const { config } = options.config ? { config: options.config } : loadConfig(cwd, envValues);
+  const { values: envValues } = loadEnv(cwd, baseEnv, {
+    globalEnvPath: options.globalEnvPath,
+  });
+  const { config } = options.config
+    ? { config: options.config }
+    : loadConfig(cwd, envValues, { globalConfigPath: options.globalConfigPath });
   const secretValues = collectSecretValues(envValues);
   const timeoutSec = options.timeoutSec ?? config.timeoutSec ?? 90;
   const maxBytes = options.maxBytes ?? config.maxBytes ?? 16384;
@@ -412,24 +455,47 @@ export async function runWorker(worker, prompt, options = {}) {
 
   const custom = config.customWorkers?.[worker];
   if (custom && custom.type === 'cli') {
-    const args = (custom.args || []).map((a) => a.replace('{prompt}', prompt));
+    const effectiveModel = options.model || config.models?.[worker] || custom.model || null;
+    const rawArgs = Array.isArray(custom.args) && custom.args.length ? custom.args : ['{prompt}'];
+    const args = [];
+    for (let i = 0; i < rawArgs.length; i += 1) {
+      const token = String(rawArgs[i]);
+      if (token.includes('{model}')) {
+        if (!effectiveModel) {
+          if (args.length > 0 && /^-{1,2}[A-Za-z]/.test(args[args.length - 1])) {
+            args.pop();
+          }
+          continue;
+        }
+        args.push(token.replaceAll('{model}', effectiveModel).replaceAll('{prompt}', prompt));
+      } else {
+        args.push(token.replaceAll('{prompt}', prompt));
+      }
+    }
+
+    const resolvedCmd = options.resolveBinary
+      ? options.resolveBinary(custom.command) || custom.command
+      : resolveBinary(custom.command) || custom.command;
+    const spawnTarget = resolveSpawnTarget(resolvedCmd);
+    const finalArgs = [...spawnTarget.prefixArgs, ...args];
+
     if (options.dryRun) {
       return {
         worker,
         kind: 'cli',
-        model: options.model || null,
+        model: effectiveModel,
         ok: true,
         exitCode: 0,
         dryRun: true,
         durationMs: 0,
         truncated: false,
-        output: `[dry-run] ${custom.command} ${args.join(' ')}`,
+        output: `[dry-run] ${spawnTarget.command} ${finalArgs.join(' ')}`,
       };
     }
 
     const res = await runSpawnedProcess({
-      command: custom.command,
-      args,
+      command: spawnTarget.command,
+      args: finalArgs,
       cwd,
       env: { ...baseEnv, ORC_DEPTH: String(depth + 1) },
       stdinPrompt: custom.stdin ? prompt : null,
@@ -440,7 +506,7 @@ export async function runWorker(worker, prompt, options = {}) {
     return {
       worker,
       kind: 'cli',
-      model: options.model || null,
+      model: effectiveModel,
       ok: res.exitCode === 0,
       exitCode: res.exitCode,
       durationMs: res.durationMs,
@@ -450,9 +516,10 @@ export async function runWorker(worker, prompt, options = {}) {
     };
   }
 
+  const effectiveCliModel = options.model || config.models?.[worker] || null;
   const cliSpec = buildCliSpec(worker, prompt, {
     mode,
-    model: options.model,
+    model: effectiveCliModel,
     timeoutSec,
     worktree: options.worktree,
   });
@@ -469,7 +536,7 @@ export async function runWorker(worker, prompt, options = {}) {
       return {
         worker,
         kind: 'cli',
-        model: options.model || null,
+        model: effectiveCliModel,
         ok: false,
         exitCode: 1,
         durationMs: 0,
@@ -489,7 +556,7 @@ export async function runWorker(worker, prompt, options = {}) {
       return {
         worker,
         kind: 'cli',
-        model: options.model || null,
+        model: effectiveCliModel,
         ok: true,
         exitCode: 0,
         dryRun: true,
@@ -521,7 +588,7 @@ export async function runWorker(worker, prompt, options = {}) {
       return {
         worker,
         kind: 'cli',
-        model: options.model || null,
+        model: effectiveCliModel,
         ok: res.exitCode === 0,
         exitCode: res.exitCode,
         durationMs: res.durationMs,
@@ -548,7 +615,7 @@ export async function runWorker(worker, prompt, options = {}) {
     }
   }
 
-  return runApiWorker(worker, prompt, {
+  const result = await runApiWorker(worker, prompt, {
     ...options,
     config,
     envValues,
@@ -556,4 +623,21 @@ export async function runWorker(worker, prompt, options = {}) {
     timeoutSec,
     maxBytes,
   });
+
+  if (!options.dryRun && options.recordHistory !== false) {
+    appendHistory(
+      {
+        kind: 'ask',
+        mode,
+        workers: [worker],
+        models: result.model ? [result.model] : [],
+        succeeded: result.ok ? 1 : 0,
+        failed: result.ok ? 0 : 1,
+        durationMs: result.durationMs,
+      },
+      { historyPath: options.historyPath, homeDir: options.homeDir }
+    );
+  }
+
+  return result;
 }

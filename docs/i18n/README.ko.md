@@ -35,7 +35,7 @@
 
 대부분의 멀티 에이전트 구성은 하나의 지휘자에 고정되거나, 백그라운드 MCP 서버를 유지해야 하거나, 두 CLI 에이전트가 같은 작업 트리를 동시에 덮어쓰는 문제가 있습니다.
 
-`orcdeck`은 **하네스 독립적인 `/orc` Skill (`SKILL.md`)** 과 **61 KiB 무의존성 Node.js CLI**로 이를 해결합니다:
+`orcdeck`은 **하네스 독립적인 `/orc` Skill (`SKILL.md`)** 과 **134 KiB 무의존성 Node.js CLI**로 이를 해결합니다:
 
 - **어떤 에이전트든 지휘자가 됩니다:** Claude Code, Antigravity (`agy`), Codex CLI, OpenCode 어디서든 `/orc`를 실행하면 현재 에이전트가 지휘하고 나머지 설치된 CLI와 `.env` API 키가 자동으로 워커가 됩니다.
 - **자동 탐지 (`detect`):** `PATH`의 로컬 CLI(`claude`, `codex`, `agy`, `gemini`, `opencode`, `vercel`, `wrangler`, `railway`, `flyctl`, `netlify`, `gh`)와 `.env` / `process.env` 키를 시크릿 노출 없이 스캔합니다.
@@ -53,12 +53,12 @@
 
 | 지표 | 동등 8-도구 MCP | `orcdeck` (`/orc` Skill) | 차이 |
 |---|---:|---:|---:|
-| `/orc` 호출 전 유휴 컨텍스트 | 9,882 B (~2,671 tok) | 435 B (~118 tok) | **-95.6%** |
-| 호출 시 로드되는 전체 Skill 본문 | 항상 로드 | 3,620 B (~979 tok) | 점진적 로드 |
+| `/orc` 호출 전 유휴 컨텍스트 | 9,882 B (~2,671 tok) | 530 B (~144 tok) | **-94.6%** |
+| 호출 시 로드되는 전체 Skill 본문 | 항상 로드 | 5,756 B (~1,556 tok) | 점진적 로드 |
 | 런타임 npm 의존성 수 | 구현별 상이 | **0** | 의존성 0 |
-| 핵심 크기 (`bin/` + `src/` + `SKILL.md`) | N/A | **60.6 KiB** (62,031 B) | 경량 |
-| 실측 `detect` 스캔 지연 (`win32`) | N/A | **138.5 ms** | 빠른 로컬 스캔 |
-| 3-워커 fanout (각 120 ms 모의 작업) | 577 ms (순차) | **225 ms** (병렬) | **2.56배 빠름** |
+| 핵심 크기 (`bin/` + `src/` + `SKILL.md`) | N/A | **133.8 KiB** (137,017 B) | 경량 |
+| 실측 `detect` 스캔 지연 (`win32`) | N/A | **247.4 ms** | 빠른 로컬 스캔 |
+| 3-워커 fanout (각 120 ms 모의 작업) | 563 ms (순차) | **220 ms** (병렬) | **2.56배 빠름** |
 
 ## 빠른 시작 (30초)
 
@@ -71,6 +71,10 @@ npx orcdeck init --target all --project
 
 # 2. 머신에서 사용 가능한 CLI와 API 키 확인
 npx orcdeck detect
+
+# Launch zero-dependency local web control panel (127.0.0.1)
+orcdeck panel
+orcdeck models 9router
 
 # 3. git diff 대상 병렬 read-only 코드 리뷰 실행
 npx orcdeck fanout --workers codex,deepseek,agy --mode review --diff --prompt "버그, 엣지 케이스, 보안 문제를 찾아주세요."

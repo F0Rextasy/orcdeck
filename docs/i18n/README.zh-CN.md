@@ -35,7 +35,7 @@
 
 大多数多代理方案将指挥者写死在单一工具中，需要维护后台 MCP 服务，或允许多个 CLI 同时写入同一工作区导致文件冲突。
 
-`orcdeck` 用**宿主无关的 `/orc` Skill (`SKILL.md`)** 和 **61 KiB 零依赖 Node.js CLI** 解决这些问题：
+`orcdeck` 用**宿主无关的 `/orc` Skill (`SKILL.md`)** 和 **134 KiB 零依赖 Node.js CLI** 解决这些问题：
 
 - **任意宿主皆可担任指挥：** 在 Claude Code、Antigravity (`agy`)、Codex CLI 或 OpenCode 中调用 `/orc`，当前代理担任指挥，其余已安装的 CLI 与 `.env` API 自动成为工作节点。
 - **自动能力探测 (`detect`)：** 扫描 `PATH` 中的本地 CLI（`claude`、`codex`、`agy`、`gemini`、`opencode`、`vercel`、`wrangler`、`railway`、`flyctl`、`netlify`、`gh`）及 `.env` / `process.env` 密钥，全程不输出明文密钥。
@@ -53,12 +53,12 @@
 
 | 指标 | 等效 8 工具 MCP | `orcdeck` (`/orc` Skill) | 对比 |
 |---|---:|---:|---:|
-| 调用 `/orc` 前的空闲上下文 | 9,882 B (~2,671 tok) | 435 B (~118 tok) | **-95.6%** |
-| 按需加载的完整 Skill 正文 | 始终常驻 | 3,620 B (~979 tok) | 按需加载 |
+| 调用 `/orc` 前的空闲上下文 | 9,882 B (~2,671 tok) | 530 B (~144 tok) | **-94.6%** |
+| 按需加载的完整 Skill 正文 | 始终常驻 | 5,756 B (~1,556 tok) | 按需加载 |
 | 运行时 npm 依赖数 | 视实现而定 | **0** | 零依赖 |
-| 核心体积 (`bin/` + `src/` + `SKILL.md`) | N/A | **60.6 KiB** (62,031 B) | 轻量 |
-| 实测 `detect` 扫描耗时 (`win32`) | N/A | **138.5 ms** | 快速本地扫描 |
-| 3 节点并发 fanout (每节点 120 ms 模拟) | 577 ms (串行) | **225 ms** (并行) | **快 2.56 倍** |
+| 核心体积 (`bin/` + `src/` + `SKILL.md`) | N/A | **133.8 KiB** (137,017 B) | 轻量 |
+| 实测 `detect` 扫描耗时 (`win32`) | N/A | **247.4 ms** | 快速本地扫描 |
+| 3 节点并发 fanout (每节点 120 ms 模拟) | 563 ms (串行) | **220 ms** (并行) | **快 2.56 倍** |
 
 ## 30 秒快速开始
 
@@ -71,6 +71,10 @@ npx orcdeck init --target all --project
 
 # 2. 检测本机可用的 CLI 和 API 密钥
 npx orcdeck detect
+
+# Launch zero-dependency local web control panel (127.0.0.1)
+orcdeck panel
+orcdeck models 9router
 
 # 3. 并行执行只读 git diff 代码审查
 npx orcdeck fanout --workers codex,deepseek,agy --mode review --diff --prompt "检查 bug、边界条件与安全隐患。"

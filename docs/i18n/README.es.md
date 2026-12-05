@@ -35,7 +35,7 @@
 
 La mayoría de los flujos multiagente fijan un único director, exigen mantener servidores MCP en segundo plano o dejan que dos agentes sobrescriban el mismo repositorio a la vez.
 
-`orcdeck` sustituye eso por una **Skill `/orc` agnóstica (`SKILL.md`)** y una **CLI en Node.js de 61 KiB sin dependencias**:
+`orcdeck` sustituye eso por una **Skill `/orc` agnóstica (`SKILL.md`)** y una **CLI en Node.js de 134 KiB sin dependencias**:
 
 - **Cualquier agente puede dirigir:** Ejecuta `/orc` desde Claude Code, Antigravity (`agy`), Codex CLI u OpenCode. El agente activo dirige y los demás CLI instalados o claves `.env` actúan como workers.
 - **Detección automática (`detect`):** Escanea `PATH` en busca de CLIs locales (`claude`, `codex`, `agy`, `gemini`, `opencode`, `vercel`, `wrangler`, `railway`, `flyctl`, `netlify`, `gh`) y claves en `.env` / `process.env` sin imprimir secretos.
@@ -53,12 +53,12 @@ Reproducible sin conexión con `node bin/orcdeck.mjs bench --format markdown` (W
 
 | Métrica | MCP equivalente (8 herramientas) | `orcdeck` (Skill `/orc`) | Diferencia |
 |---|---:|---:|---:|
-| Contexto inactivo antes de llamar `/orc` | 9,882 B (~2,671 tok) | 435 B (~118 tok) | **-95.6%** |
-| Cuerpo completo de la skill bajo demanda | Siempre cargado | 3,620 B (~979 tok) | Progresivo |
+| Contexto inactivo antes de llamar `/orc` | 9,882 B (~2,671 tok) | 530 B (~144 tok) | **-94.6%** |
+| Cuerpo completo de la skill bajo demanda | Siempre cargado | 5,756 B (~1,556 tok) | Progresivo |
 | Dependencias npm en ejecución | Variable | **0** | Cero deps |
-| Tamaño del núcleo (`bin/` + `src/` + `SKILL.md`) | N/A | **60.6 KiB** (62,031 B) | Ligero |
-| Latencia de `detect` (`win32`) | N/A | **138.5 ms** | Escaneo local rápido |
-| Fanout de 3 workers (120 ms simulado c/u) | 577 ms (secuencial) | **225 ms** (paralelo) | **2.56x más rápido** |
+| Tamaño del núcleo (`bin/` + `src/` + `SKILL.md`) | N/A | **133.8 KiB** (137,017 B) | Ligero |
+| Latencia de `detect` (`win32`) | N/A | **247.4 ms** | Escaneo local rápido |
+| Fanout de 3 workers (120 ms simulado c/u) | 563 ms (secuencial) | **220 ms** (paralelo) | **2.56x más rápido** |
 
 ## Inicio rápido (30 segundos)
 
@@ -71,6 +71,10 @@ npx orcdeck init --target all --project
 
 # 2. Comprueba qué CLIs y claves API detecta orcdeck
 npx orcdeck detect
+
+# Launch zero-dependency local web control panel (127.0.0.1)
+orcdeck panel
+orcdeck models 9router
 
 # 3. Ejecuta una revisión paralela read-only sobre git diff
 npx orcdeck fanout --workers codex,deepseek,agy --mode review --diff --prompt "Busca errores, casos límite y fallos de seguridad."

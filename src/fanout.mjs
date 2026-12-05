@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { runWorker, truncateUtf8 } from './workers.mjs';
+import { appendHistory } from './history.mjs';
 
 export function captureGitDiff(cwd = process.cwd(), maxBytes = 12288) {
   const res = spawnSync('git', ['diff', 'HEAD'], {
@@ -72,7 +73,10 @@ export async function runFanout(options) {
         dryRun: options.dryRun,
         config: options.config,
         baseEnv: options.baseEnv,
+        globalEnvPath: options.globalEnvPath,
+        globalConfigPath: options.globalConfigPath,
         resolveBinary: options.resolveBinary,
+        recordHistory: false,
       })
     )
   );
@@ -94,6 +98,21 @@ export async function runFanout(options) {
 
   const totalDurationMs = Date.now() - startedAt;
   const succeeded = results.filter((r) => r.ok).length;
+
+  if (!options.dryRun && options.recordHistory !== false) {
+    appendHistory(
+      {
+        kind: 'fanout',
+        mode,
+        workers,
+        models: results.map((r) => r.model).filter(Boolean),
+        succeeded,
+        failed: results.length - succeeded,
+        durationMs: totalDurationMs,
+      },
+      { historyPath: options.historyPath, homeDir: options.homeDir }
+    );
+  }
 
   return {
     mode,

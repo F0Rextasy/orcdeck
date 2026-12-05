@@ -2,18 +2,21 @@
   "timeoutSec": 90,
   "maxBytes": 16384,
   "confirmDeploy": true,
+  "disabledWorkers": [],
   "models": {
-    "deepseek": "deepseek-chat",
-    "openrouter": "anthropic/claude-sonnet-4",
-    "openai": "gpt-4.1-mini",
-    "anthropic": "claude-sonnet-4-20250514",
+    "deepseek": "deepseek-v4-pro",
+    "openrouter": "anthropic/claude-sonnet-5-5",
+    "9router": "claude-sonnet-5-5",
+    "openai": "gpt-6.2-sol",
+    "anthropic": "claude-sonnet-5-5",
     "gemini-api": "gemini-3.5-flash-lite",
-    "ollama": "llama3.2"
+    "ollama": "qwen3:32b"
   },
   "routes": {
-    "review": ["codex", "deepseek", "agy", "openrouter"],
-    "debate": ["claude", "codex", "agy", "openrouter"],
-    "plan": ["claude", "agy", "codex"],
-    "implement": ["codex", "claude", "agy", "opencode"]
+    "review": ["omp", "codex", "deepseek", "agy", "openrouter", "9router"],
+    "debate": ["claude", "codex", "agy", "omp", "openrouter", "9router"],
+    "plan": ["claude", "agy", "omp", "codex"],
+    "implement": ["omp", "opencode", "omo", "codex", "claude", "agy", "pi", "hermes"],
+    "fix": ["omp", "codex", "claude", "agy", "opencode", "deepseek"]
   }
 }

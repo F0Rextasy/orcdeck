@@ -15,6 +15,7 @@ test('detectEnvironment discovers mocked CLIs and masks API secrets completely',
     const detected = detectEnvironment({
       cwd: dir,
       baseEnv: {},
+      globalEnvPath: null,
       resolveBinary: (name) => (name === 'codex' || name === 'gh' ? `/fake/bin/${name}` : null),
       gitDetector: () => ({ inGitRepo: true, branch: 'main', dirtyFilesCount: 2, worktreeSupported: true }),
     });

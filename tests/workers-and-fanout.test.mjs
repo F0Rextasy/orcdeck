@@ -122,6 +122,7 @@ test('runFanout executes mock CLI + local HTTP API workers concurrently, handles
       mode: 'review',
       config,
       baseEnv: { MOCK_API_KEY: 'sk-mock-super-secret-key-98765' },
+      recordHistory: false,
     });
 
     assert.equal(report.succeeded, 3);

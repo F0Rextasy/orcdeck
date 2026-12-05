@@ -3,11 +3,12 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadEnv } from './env.mjs';
 
-export const CLI_WORKERS = ['claude', 'codex', 'agy', 'gemini', 'opencode'];
+export const CLI_WORKERS = ['claude', 'codex', 'agy', 'gemini', 'opencode', 'omp', 'omo', 'pi', 'hermes'];
 export const DEPLOY_CLIS = ['vercel', 'wrangler', 'railway', 'flyctl', 'netlify', 'gh'];
 export const API_PROVIDERS = [
   { name: 'deepseek', envKey: 'DEEPSEEK_API_KEY' },
   { name: 'openrouter', envKey: 'OPENROUTER_API_KEY' },
+  { name: '9router', envKey: 'N9ROUTER_API_KEY' },
   { name: 'openai', envKey: 'OPENAI_API_KEY' },
   { name: 'anthropic', envKey: 'ANTHROPIC_API_KEY' },
   { name: 'gemini-api', envKey: 'GEMINI_API_KEY' },
@@ -181,19 +182,26 @@ export function detectGit(cwd = process.cwd()) {
 
 /**
  * Detect available CLI workers, API providers (masked, never exposing values),
- * deploy CLIs, and Git repository state.
+ * custom workers, deploy CLIs, and Git repository state.
  */
 export function detectEnvironment(options = {}) {
   const cwd = options.cwd || process.cwd();
   const platform = options.platform || process.platform;
   const resolver = options.resolveBinary || ((name) => resolveBinary(name, platform));
-  const { values: envValues, sources: envSources } = loadEnv(cwd, options.baseEnv || process.env);
+  const { values: envValues, sources: envSources } = loadEnv(
+    cwd,
+    options.baseEnv || process.env,
+    { globalEnvPath: options.globalEnvPath }
+  );
+
+  const disabledSet = new Set(options.config?.disabledWorkers || []);
 
   const clis = {};
   for (const name of CLI_WORKERS) {
     const resolved = resolver(name);
     clis[name] = {
       available: Boolean(resolved),
+      disabled: disabledSet.has(name),
       path: resolved,
       capabilities: ['read-only', 'write'],
     };
@@ -204,6 +212,7 @@ export function detectEnvironment(options = {}) {
     const configured = Boolean(envValues[envKey]);
     apis[name] = {
       available: configured,
+      disabled: disabledSet.has(name),
       envKey,
       source: configured ? envSources[envKey] : null,
       capabilities: ['read-only'],
@@ -213,10 +222,35 @@ export function detectEnvironment(options = {}) {
   const ollamaConfigured = Boolean(envValues.OLLAMA_HOST || options.config?.models?.ollamaHost);
   apis.ollama = {
     available: ollamaConfigured,
+    disabled: disabledSet.has('ollama'),
     envKey: 'OLLAMA_HOST',
     source: ollamaConfigured ? envSources.OLLAMA_HOST || 'config' : null,
     capabilities: ['read-only'],
   };
+
+  const custom = {};
+  for (const [alias, spec] of Object.entries(options.config?.customWorkers || {})) {
+    if (!spec || typeof spec !== 'object') continue;
+    const isCli = spec.type === 'cli';
+    const configured = isCli
+      ? Boolean(spec.command)
+      : spec.envKey
+        ? Boolean(envValues[spec.envKey])
+        : true;
+    custom[alias] = {
+      available: configured,
+      disabled: disabledSet.has(alias),
+      type: spec.type,
+      provider: isCli ? 'cli' : spec.provider || spec.type,
+      command: isCli ? spec.command : null,
+      args: isCli ? spec.args || [] : null,
+      stdin: isCli ? Boolean(spec.stdin) : false,
+      model: spec.model || null,
+      envKey: spec.envKey || null,
+      source: !isCli && spec.envKey && configured ? envSources[spec.envKey] : null,
+      capabilities: isCli ? ['read-only', 'write'] : ['read-only'],
+    };
+  }
 
   const deploy = {};
   for (const name of DEPLOY_CLIS) {
@@ -230,12 +264,17 @@ export function detectEnvironment(options = {}) {
   const git = options.gitDetector ? options.gitDetector(cwd) : detectGit(cwd);
 
   const availableWorkers = [
-    ...Object.entries(clis)
-      .filter(([, v]) => v.available)
-      .map(([k]) => k),
-    ...Object.entries(apis)
-      .filter(([, v]) => v.available)
-      .map(([k]) => k),
+    ...new Set([
+      ...Object.entries(clis)
+        .filter(([, v]) => v.available && !v.disabled)
+        .map(([k]) => k),
+      ...Object.entries(apis)
+        .filter(([, v]) => v.available && !v.disabled)
+        .map(([k]) => k),
+      ...Object.entries(custom)
+        .filter(([, v]) => v.available && !v.disabled)
+        .map(([k]) => k),
+    ]),
   ];
 
   const availableDeploy = Object.entries(deploy)
@@ -248,12 +287,15 @@ export function detectEnvironment(options = {}) {
     nodeVersion: process.version,
     clis,
     apis,
+    custom,
     deploy,
     git,
     summary: {
-      cliCount: Object.values(clis).filter((v) => v.available).length,
-      apiCount: Object.values(apis).filter((v) => v.available).length,
+      cliCount: Object.values(clis).filter((v) => v.available && !v.disabled).length,
+      apiCount: Object.values(apis).filter((v) => v.available && !v.disabled).length,
+      customCount: Object.values(custom).filter((v) => v.available && !v.disabled).length,
       deployCount: availableDeploy.length,
+      disabledWorkers: [...disabledSet],
       availableWorkers,
       availableDeploy,
     },

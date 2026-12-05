@@ -11,6 +11,7 @@ export function inferMode(task = '') {
   if (/\b(review|audit|pr diff|code review|security check|inspect diff)\b/.test(lower)) return 'review';
   if (/\b(debate|compare|trade-?off|second opinion|architecture decision|pros and cons)\b/.test(lower)) return 'debate';
   if (/\b(plan|design|spec|roadmap|break down|breakdown)\b/.test(lower)) return 'plan';
+  if (/\b(fix|debug|bug|error|crash|failing test|stack trace)\b/.test(lower)) return 'fix';
   return 'implement';
 }
 
@@ -106,7 +107,7 @@ export function routeTask(task, detected, config, options = {}) {
   }
 
   return {
-    mode: 'implement',
+    mode: mode === 'fix' ? 'fix' : 'implement',
     task,
     conductor,
     parallel: false,

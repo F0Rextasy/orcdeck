@@ -35,7 +35,7 @@
 
 従来のマルチエージェント構成は特定の指揮役に固定されていたり、常駐 MCP サーバーの保守が必要だったり、複数の CLI エージェントが同じ作業ツリーを同時上書きする危険がありました。
 
-`orcdeck` は **ハーネス非依存の `/orc` Skill (`SKILL.md`)** と **61 KiB・依存ゼロの Node.js CLI** でこれを置き換えます：
+`orcdeck` は **ハーネス非依存の `/orc` Skill (`SKILL.md`)** と **134 KiB・依存ゼロの Node.js CLI** でこれを置き換えます：
 
 - **どのエージェントでも指揮役になれる：** Claude Code、Antigravity (`agy`)、Codex CLI、OpenCode のいずれからでも `/orc` を呼び出せます。起動元のエージェントが指揮役となり、他の CLI や `.env` の API キーが自動的にワーカーになります。
 - **自動検出 (`detect`)：** `PATH` 上の CLI（`claude`, `codex`, `agy`, `gemini`, `opencode`, `vercel`, `wrangler`, `railway`, `flyctl`, `netlify`, `gh`）と `.env` / `process.env` をスキャンし、シークレット値は一切出力しません。
@@ -53,12 +53,12 @@
 
 | 指標 | 同等 8 ツール MCP | `orcdeck` (`/orc` Skill) | 差分 |
 |---|---:|---:|---:|
-| `/orc` 呼び出し前の待機コンテキスト | 9,882 B (~2,671 tok) | 435 B (~118 tok) | **-95.6%** |
-| 必要時に読み込まれる Skill 本体 | 常時読み込み | 3,620 B (~979 tok) | 段階読み込み |
+| `/orc` 呼び出し前の待機コンテキスト | 9,882 B (~2,671 tok) | 530 B (~144 tok) | **-94.6%** |
+| 必要時に読み込まれる Skill 本体 | 常時読み込み | 5,756 B (~1,556 tok) | 段階読み込み |
 | ランタイム npm 依存数 | 実装依存 | **0** | 依存ゼロ |
-| コアサイズ (`bin/` + `src/` + `SKILL.md`) | N/A | **60.6 KiB** (62,031 B) | 軽量 |
-| 実測 `detect` スキャン時間 (`win32`) | N/A | **138.5 ms** | 高速スキャン |
-| 3 ワーカー並列 fanout (各 120 ms モック) | 577 ms (直列) | **225 ms** (並列) | **2.56 倍高速** |
+| コアサイズ (`bin/` + `src/` + `SKILL.md`) | N/A | **133.8 KiB** (137,017 B) | 軽量 |
+| 実測 `detect` スキャン時間 (`win32`) | N/A | **247.4 ms** | 高速スキャン |
+| 3 ワーカー並列 fanout (各 120 ms モック) | 563 ms (直列) | **220 ms** (並列) | **2.56 倍高速** |
 
 ## クイックスタート (30 秒)
 
@@ -71,6 +71,10 @@ npx orcdeck init --target all --project
 
 # 2. 検出可能な CLI と API キーを確認
 npx orcdeck detect
+
+# Launch zero-dependency local web control panel (127.0.0.1)
+orcdeck panel
+orcdeck models 9router
 
 # 3. git diff を対象に並列 read-only レビューを実行
 npx orcdeck fanout --workers codex,deepseek,agy --mode review --diff --prompt "バグ・エッジケース・セキュリティ上の問題を洗い出してください。"

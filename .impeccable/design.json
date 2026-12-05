@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "world": "modern-developer-admin-canon",
+  "seed": "none (pinned)",
+  "mode": "operate",
+  "typography": {
+    "sans": "Plus Jakarta Sans",
+    "mono": "JetBrains Mono",
+    "tabularNumerals": true
+  },
+  "tokens": {
+    "dark": {
+      "bg": "#09090B",
+      "sidebar": "#0E0E11",
+      "card": "#111114",
+      "elev": "#18181B",
+      "border": "rgba(255, 255, 255, 0.08)",
+      "borderStrong": "rgba(255, 255, 255, 0.16)",
+      "text": "#FAFAFA",
+      "muted": "#A1A1AA",
+      "primary": "#6366F1",
+      "success": "#10B981",
+      "warn": "#F59E0B",
+      "danger": "#EF4444"
+    },
+    "light": {
+      "bg": "#F4F4F5",
+      "sidebar": "#FFFFFF",
+      "card": "#FFFFFF",
+      "elev": "#F4F4F5",
+      "border": "#E4E4E7",
+      "borderStrong": "#D4D4D8",
+      "text": "#09090B",
+      "muted": "#52525B",
+      "primary": "#4F46E5",
+      "success": "#059669",
+      "warn": "#D97706",
+      "danger": "#DC2626"
+    }
+  },
+  "radii": {
+    "card": "10px",
+    "control": "8px",
+    "pill": "999px"
+  }
+}

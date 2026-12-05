@@ -28,9 +28,13 @@ test('loadEnv merges .env < .env.local < process.env and redactSecrets masks key
     fs.writeFileSync(path.join(dir, '.env'), 'DEEPSEEK_API_KEY=sk-from-dotenv-1111\nOPENAI_API_KEY=sk-from-dotenv-2222\n');
     fs.writeFileSync(path.join(dir, '.env.local'), 'DEEPSEEK_API_KEY=sk-from-local-3333\n');
 
-    const { values, sources } = loadEnv(dir, {
-      OPENAI_API_KEY: 'sk-from-process-4444',
-    });
+    const { values, sources } = loadEnv(
+      dir,
+      {
+        OPENAI_API_KEY: 'sk-from-process-4444',
+      },
+      { globalEnvPath: null }
+    );
 
     assert.equal(values.DEEPSEEK_API_KEY, 'sk-from-local-3333');
     assert.equal(sources.DEEPSEEK_API_KEY, '.env.local');
@@ -60,13 +64,17 @@ test('loadConfig applies project orc.config.json and env model overrides', () =>
       })
     );
 
-    const { config, loadedFrom } = loadConfig(dir, {
-      ORC_OPENROUTER_MODEL: 'google/gemini-2.5-pro',
-    });
+    const { config, loadedFrom } = loadConfig(
+      dir,
+      {
+        ORC_OPENROUTER_MODEL: 'google/gemini-4-neon',
+      },
+      { globalConfigPath: null }
+    );
 
     assert.equal(config.timeoutSec, 45);
     assert.equal(config.models.deepseek, 'deepseek-reasoner');
-    assert.equal(config.models.openrouter, 'google/gemini-2.5-pro');
+    assert.equal(config.models.openrouter, 'google/gemini-4-neon');
     assert.deepEqual(config.routes.review, ['deepseek', 'codex']);
     assert.ok(loadedFrom.some((p) => p.endsWith('orc.config.json')));
   } finally {

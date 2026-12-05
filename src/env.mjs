@@ -1,13 +1,19 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export const KNOWN_SECRET_KEYS = [
   'DEEPSEEK_API_KEY',
   'OPENROUTER_API_KEY',
+  'N9ROUTER_API_KEY',
   'OPENAI_API_KEY',
   'ANTHROPIC_API_KEY',
   'GEMINI_API_KEY',
 ];
+
+export function getGlobalEnvPath(homeDir = os.homedir()) {
+  return path.join(homeDir, '.config', 'orcdeck', '.env');
+}
 
 /**
  * Parse a .env file body into key-value pairs.
@@ -54,22 +60,34 @@ export function parseDotEnv(content) {
 }
 
 /**
- * Load merged environment variables from .env, .env.local, and process.env.
- * Precedence: process.env > .env.local > .env.
+ * Load merged environment variables across 4 layers.
+ * Precedence (lowest -> highest):
+ *   1. global (~/.config/orcdeck/.env)
+ *   2. project .env
+ *   3. project .env.local
+ *   4. process.env
  */
-export function loadEnv(cwd = process.cwd(), baseEnv = process.env) {
+export function loadEnv(cwd = process.cwd(), baseEnv = process.env, options = {}) {
   const sources = {};
   const values = {};
 
-  for (const fileName of ['.env', '.env.local']) {
-    const filePath = path.join(cwd, fileName);
+  const files = [];
+  const globalPath =
+    options.globalEnvPath === undefined ? getGlobalEnvPath() : options.globalEnvPath;
+  if (globalPath) {
+    files.push({ filePath: globalPath, label: 'global (.config/orcdeck/.env)' });
+  }
+  files.push({ filePath: path.join(cwd, '.env'), label: '.env' });
+  files.push({ filePath: path.join(cwd, '.env.local'), label: '.env.local' });
+
+  for (const { filePath, label } of files) {
     if (!fs.existsSync(filePath)) continue;
     try {
       const parsed = parseDotEnv(fs.readFileSync(filePath, 'utf8'));
       for (const [k, v] of Object.entries(parsed)) {
         if (v !== '') {
           values[k] = v;
-          sources[k] = fileName;
+          sources[k] = label;
         }
       }
     } catch {
@@ -85,6 +103,79 @@ export function loadEnv(cwd = process.cwd(), baseEnv = process.env) {
   }
 
   return { values, sources };
+}
+
+function formatEnvValue(value) {
+  const str = String(value);
+  if (/[\s#"'\\]/.test(str)) {
+    return `"${str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n')}"`;
+  }
+  return str;
+}
+
+/**
+ * Insert or update a KEY=VALUE entry in a .env file with restrictive permissions.
+ * Never returns the raw secret value.
+ */
+export function upsertEnvFile(filePath, key, value) {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
+    const err = new Error(`Invalid environment variable name "${key}".`);
+    err.exitCode = 2;
+    throw err;
+  }
+  if (typeof value !== 'string' || value.trim() === '') {
+    const err = new Error(`Value for "${key}" cannot be empty.`);
+    err.exitCode = 2;
+    throw err;
+  }
+
+  fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+
+  const formattedLine = `${key}=${formatEnvValue(value.trim())}`;
+  const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : '';
+  const lines = existing ? existing.split(/\r?\n/) : [];
+  const keyRe = new RegExp(`^(?:export\\s+)?${key}\\s*=`);
+
+  let replaced = false;
+  const nextLines = lines.map((line) => {
+    if (!replaced && keyRe.test(line.trim())) {
+      replaced = true;
+      return formattedLine;
+    }
+    return line;
+  });
+
+  if (!replaced) {
+    if (nextLines.length > 0 && nextLines[nextLines.length - 1] === '') {
+      nextLines.splice(nextLines.length - 1, 0, formattedLine);
+    } else {
+      nextLines.push(formattedLine);
+    }
+  }
+
+  const body = nextLines.join('\n').replace(/\n*$/, '\n');
+  fs.writeFileSync(filePath, body, { encoding: 'utf8', mode: 0o600 });
+  try {
+    fs.chmodSync(filePath, 0o600);
+  } catch {
+    // Best-effort on Windows.
+  }
+
+  return { filePath, key, updated: true };
+}
+
+/**
+ * Extract the last non-empty value of `key` from an env/secrets file in memory.
+ */
+export function extractKeyFromFile(sourcePath, key) {
+  if (!fs.existsSync(sourcePath)) {
+    const err = new Error(`Source file not found: ${sourcePath}`);
+    err.exitCode = 2;
+    throw err;
+  }
+  const parsed = parseDotEnv(fs.readFileSync(sourcePath, 'utf8'));
+  const val = parsed[key];
+  return typeof val === 'string' && val.trim() !== '' ? val.trim() : null;
 }
 
 /**

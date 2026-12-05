@@ -51,21 +51,26 @@ test('SKILL.md has valid frontmatter, parity with skills/orc/SKILL.md, and zero 
   assert.equal(rootSkill.includes('\u2014'), false, 'SKILL.md must not contain em dashes');
 });
 
-test('All 10 language READMEs exist, have valid relative links, and contain zero em dashes', () => {
-  for (const relPath of EXPECTED_READMES) {
+test('All 10 language READMEs exist, have valid relative links, contain zero em dashes, and use current 2026 model names', () => {
+  const staleModels = ['claude-sonnet-4-20250514', 'gpt-4.1-mini', 'gemini-2.5-flash'];
+  for (const relPath of [...EXPECTED_READMES, 'SKILL.md', 'orc.config.example.json']) {
     const fullPath = path.join(REPO_ROOT, relPath);
-    assert.ok(fs.existsSync(fullPath), `Missing README: ${relPath}`);
+    assert.ok(fs.existsSync(fullPath), `Missing file: ${relPath}`);
     const content = fs.readFileSync(fullPath, 'utf8');
     assert.equal(content.includes('\u2014'), false, `${relPath} must not contain em dashes`);
+    for (const stale of staleModels) {
+      assert.equal(content.includes(stale), false, `${relPath} must not reference stale model "${stale}"`);
+    }
 
-    // Verify all relative Markdown links resolve to real files
-    const linkRe = /\]\((?!https?:\/\/|#|mailto:)([^)]+)\)/g;
-    let match;
-    while ((match = linkRe.exec(content)) !== null) {
-      const target = match[1].split('#')[0];
-      if (!target) continue;
-      const resolved = path.resolve(path.dirname(fullPath), target);
-      assert.ok(fs.existsSync(resolved), `Broken relative link "${target}" in ${relPath}`);
+    if (relPath.endsWith('.md')) {
+      const linkRe = /\]\((?!https?:\/\/|#|mailto:)([^)]+)\)/g;
+      let match;
+      while ((match = linkRe.exec(content)) !== null) {
+        const target = match[1].split('#')[0];
+        if (!target) continue;
+        const resolved = path.resolve(path.dirname(fullPath), target);
+        assert.ok(fs.existsSync(resolved), `Broken relative link "${target}" in ${relPath}`);
+      }
     }
   }
 });

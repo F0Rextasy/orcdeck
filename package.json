@@ -1,7 +1,7 @@
 {
   "name": "orcdeck",
-  "version": "0.1.0",
-  "description": "Harness-agnostic /orc multi-agent orchestration skill and zero-dependency CLI for Claude Code, Codex, Antigravity (agy), Gemini, OpenCode, DeepSeek, and OpenRouter.",
+  "version": "0.2.0",
+  "description": "Harness-agnostic /orc multi-agent orchestration skill, zero-dependency CLI, and local control panel for 9 coding CLIs and any LLM router/API.",
   "type": "module",
   "license": "MIT",
   "author": "F0Rextasy",
