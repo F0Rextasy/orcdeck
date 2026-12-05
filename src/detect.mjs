@@ -85,7 +85,7 @@ export function resolveSpawnTarget(binaryPath, platform = process.platform) {
       if (!hasCustomSetup) {
         const jsMatch = content.match(/"%(?:~)?dp0%\\([^"]+\.(?:m?js|cjs))"/i);
         if (jsMatch) {
-          const scriptPath = path.resolve(dp0, jsMatch[1]);
+          const scriptPath = path.resolve(dp0, jsMatch[1].replace(/\\/g, '/'));
           if (fs.existsSync(scriptPath)) {
             return {
               command: process.execPath,
@@ -99,7 +99,7 @@ export function resolveSpawnTarget(binaryPath, platform = process.platform) {
 
         const exeMatch = content.match(/"%(?:~)?dp0%\\([^"]+\.exe)"/i);
         if (exeMatch) {
-          const exePath = path.resolve(dp0, exeMatch[1]);
+          const exePath = path.resolve(dp0, exeMatch[1].replace(/\\/g, '/'));
           if (fs.existsSync(exePath)) {
             return {
               command: exePath,
